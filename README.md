@@ -1,44 +1,55 @@
 # FindMyDog
 
-**FindMyDog** je spletna aplikacija, ki uporabniku pomaga najti pasmo psa, ki najbolje ustreza njegovemu načinu življenja.
-Uporabnik odgovori na kratek kviz (bivanje, aktivnost, izkušnje, otroci, alergije …), aplikacija pa vsako pasmo primerja z
-njegovim profilom, izračuna odstotek ujemanja in razloži, zakaj se pasma ujema ter na kaj mora biti pozoren.
+FindMyDog je spletna aplikacija, ki pomaga izbrati pasmo psa glede na način življenja. Uporabnik reši
+kratek kviz (bivanje, aktivnost, izkušnje, otroci, alergije ipd.), aplikacija pa vsako pasmo primerja
+z njegovimi odgovori, izračuna odstotek ujemanja in izpiše, kaj se ujema in na kaj mora biti pozoren.
 
-Projekt je izdelan v okviru vaje 7 pri predmetu Spletne aplikacije (frontend). Podatki so zaenkrat testni in shranjeni v mapi
-`src/data`, kasneje jih bo nadomestila baza.
+Projekt je izdelan pri predmetu Spletne aplikacije. Frontend je narejen v Reactu, backend pa je
+Express strežnik z bazo SQLite, v kateri je 164 pasem, uporabniki in rezultati kvizov.
+
+![Domača stran](docs/slike/01-domov.jpg)
+
+Podrobnejša dokumentacija (baza in tabele, REST API, prijava, komponente, algoritem, dostopnost,
+testiranje, posnetki zaslona) je v **[docs/DOKUMENTACIJA.md](docs/DOKUMENTACIJA.md)**.
 
 ## Ciljni uporabniki
 
 - posamezniki in družine, ki razmišljajo o nakupu ali posvojitvi psa,
 - prvi lastniki psov, ki ne vedo, katera pasma je primerna zanje,
-- ljubitelji psov, ki želijo raziskovati in primerjati pasme,
-- (kasneje) vzreditelji in zavetišča, ki bodo urejali podatke o pasmah.
+- ljubitelji psov, ki želijo pregledati in primerjati pasme,
+- kasneje tudi vzreditelji in zavetišča, ki bodo urejali podatke o pasmah.
 
-## Načrtovane funkcionalnosti
+## Funkcionalnosti
 
-- [x] kviz z 11 vprašanji o načinu življenja uporabnika
+Narejeno:
+
+- [x] kviz z 11 vprašanji o načinu življenja
 - [x] algoritem ujemanja, ki pasme razvrsti po odstotku ujemanja
-- [x] prikaz rezultatov z razlogi (prednosti in opozorila)
-- [x] atlas pasem z iskanjem, filtriranjem po kategoriji in velikosti ter razvrščanjem
+- [x] rezultati s prednostmi in opozorili za vsako pasmo
+- [x] seznam 164 pasem z iskanjem, filtrom po kategoriji in velikosti ter razvrščanjem (poizvedba na bazo)
 - [x] stran s podrobnostmi pasme (lastnosti, podobne pasme)
-- [x] obrazec za dodajanje in urejanje pasme z validacijo
-- [x] obrazca za prijavo in registracijo z validacijo
-- [ ] povezava z bazo podatkov (shranjevanje pasem in uporabnikov)
-- [ ] prava prijava, registracija in uporabniške vloge
-- [ ] shranjevanje zgodovine rezultatov kviza za prijavljene uporabnike
+- [x] baza podatkov SQLite in REST API (Express)
+- [x] dodajanje, urejanje in brisanje pasem (shrani se v bazo)
+- [x] registracija in prijava (zgoščena gesla, seje z žetonom)
+- [x] shranjevanje rezultatov kviza in zgodovina kvizov za prijavljene uporabnike
+
+Načrtovano:
+
+- [ ] administratorska vloga (samo administrator ureja in briše pasme)
 - [ ] priljubljene pasme in primerjava dveh pasem
+- [ ] nalaganje lastnih fotografij
 
 ## Strani
 
 | Pot | Stran | Opis |
 | --- | --- | --- |
-| `/` | Domov | predstavitev aplikacije, izpostavljene pasme |
+| `/` | Domov | predstavitev aplikacije, nekaj pasem iz baze |
 | `/pasme` | Seznam pasem | mreža kartic z iskanjem in filtri |
-| `/pasme/:id` | Podrobnosti pasme | dinamična pot, podatki prek `useParams` |
-| `/pasme/nova` | Dodajanje pasme | obrazec za novo pasmo |
-| `/pasme/:id/uredi` | Urejanje pasme | obrazec, predizpolnjen s podatki pasme |
+| `/pasme/:id` | Podrobnosti pasme | dinamična pot, urejanje in brisanje |
+| `/pasme/nova` | Dodajanje pasme | obrazec za novo pasmo (samo prijavljeni) |
+| `/pasme/:id/uredi` | Urejanje pasme | obrazec, izpolnjen s podatki pasme (samo prijavljeni) |
 | `/kviz` | Kviz | vprašanja o načinu življenja |
-| `/rezultati` | Rezultati | najbolj primerne pasme za uporabnika |
+| `/rezultati` | Rezultati | najbolj in najmanj primerne pasme, zgodovina kvizov |
 | `/prijava` | Prijava | obrazec za prijavo |
 | `/registracija` | Registracija | obrazec za registracijo |
 | `*` | 404 | stran za neobstoječe naslove |
@@ -46,43 +57,63 @@ Projekt je izdelan v okviru vaje 7 pri predmetu Spletne aplikacije (frontend). P
 ## Struktura projekta
 
 ```
-src/
-├── assets/       # logotip in nadomestna slika
-├── components/   # ponovno uporabne komponente (Button, BreedCard, InputField …)
-├── data/         # testni podatki (pasme, kategorije, vprašanja)
-├── layouts/      # skupna postavitev (Layout z glavo, nogo in Outlet)
-├── pages/        # strani aplikacije
-├── utils/        # algoritem ujemanja
-├── App.jsx       # definicija poti (React Router)
-├── main.jsx      # vstopna točka
-└── index.css     # globalni slog s CSS spremenljivkami
+server/           backend
+├── index.js      Express strežnik in REST API
+├── db.js         povezava z bazo in tabele
+├── avtentikacija.js  gesla in seje
+└── seed/         začetni podatki za bazo (pasme, kategorije)
+src/              frontend
+├── api.js        zahteve na strežnik
+├── context/      globalno stanje (podatki iz baze, prijavljeni uporabnik)
+├── components/   komponente (Button, BreedCard, InputField, Header ...)
+├── data/         vprašanja kviza in oznake za prikaz
+├── layouts/      skupna postavitev (Layout z glavo, nogo in Outlet)
+├── pages/        strani aplikacije
+├── utils/        algoritem ujemanja
+├── App.jsx       poti (React Router)
+└── index.css     slog s CSS spremenljivkami
+baza/             datoteka z bazo (ustvari se ob prvem zagonu)
+docs/             dokumentacija in posnetki zaslona
 ```
 
 ## Tehnologije
 
-- [React](https://react.dev/) + [Vite](https://vite.dev/)
+- [React](https://react.dev/) in [Vite](https://vite.dev/)
 - [React Router](https://reactrouter.com/) (deklarativni način)
-- čisti CSS (CSS spremenljivke, mobile-first)
+- [Express](https://expressjs.com/) in [Node.js](https://nodejs.org/)
+- SQLite, vgrajen v Node.js (`node:sqlite`), brez dodatne namestitve
+- CSS s spremenljivkami, pristop mobile-first
 - [Oxlint](https://oxc.rs/) za preverjanje kode
 - fotografije pasem: [Dog CEO API](https://dog.ceo/dog-api/)
 
 ## Namestitev in zagon
 
-Potrebuješ [Node.js](https://nodejs.org/) (različica 20 ali novejša).
+Potrebuješ [Node.js](https://nodejs.org/) različice **22.13 ali novejše** (priporočena 24), ker
+ima vgrajen SQLite. Drugih programov ali baze ni treba namestiti.
 
 ```bash
-git clone <povezava-do-repozitorija>
-cd FindMyDog-react
+git clone https://github.com/rokklancnik1/SpletnaaplikacijaFindMyDog.git
+cd SpletnaaplikacijaFindMyDog
 npm install
 npm run dev
 ```
 
-Aplikacija se nato odpre na naslovu, ki ga izpiše Vite (privzeto http://localhost:5173).
+`npm run dev` hkrati zažene strežnik z API-jem (http://localhost:3001) in spletno stran
+(http://localhost:5173). Odpri http://localhost:5173. Ob prvem zagonu se v mapi `baza/` ustvari
+baza in se napolni s 164 pasmami.
+
+Brez Gita: na GitHubu klikni **Code → Download ZIP**, ZIP razširi, v mapi odpri terminal in zaženi
+`npm install` ter `npm run dev`.
 
 Ostali ukazi:
 
 ```bash
 npm run lint      # preverjanje kode
 npm run build     # produkcijska različica v mapi dist
-npm run preview   # predogled produkcijske različice
+npm start         # samo strežnik; po npm run build postreže tudi aplikacijo na http://localhost:3001
+npm run db:reset  # pasme in kategorije ponastavi na začetno stanje
 ```
+
+## Avtor
+
+[rokklancnik1](https://github.com/rokklancnik1)
