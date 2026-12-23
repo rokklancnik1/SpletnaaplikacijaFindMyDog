@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { vprasanja } from "../data/vprasanja";
-import { shraniOdgovore } from "../utils/ujemanje";
+import { razvrstiPasme, shraniOdgovore } from "../utils/ujemanje";
+import { api } from "../api";
+import { useAuth, usePodatki } from "../context/konteksti";
 import ProgressBar from "../components/ProgressBar";
 import QuizOption from "../components/QuizOption";
 import Button from "../components/Button";
@@ -12,6 +14,15 @@ export default function Kviz() {
   const [nalaganje, setNalaganje] = useState(false);
   const casovnik = useRef(null);
   const navigate = useNavigate();
+  const { uporabnik } = useAuth();
+  const { pasme } = usePodatki();
+
+  // prijavljenemu uporabniku rezultat shranimo še v bazo (tabela rezultati)
+  const shraniVBazo = (odg) => {
+    if (!uporabnik) return;
+    const [prva] = razvrstiPasme(odg, pasme);
+    api.shraniRezultat({ odgovori: odg, pasmaId: prva?.pasma.id, odstotek: prva?.odstotek }).catch(() => {});
+  };
 
   const vprasanje = vprasanja[indeks];
 
@@ -27,6 +38,7 @@ export default function Kviz() {
         setIndeks(indeks + 1);
       } else {
         shraniOdgovore(novi);
+        shraniVBazo(novi);
         setNalaganje(true);
         casovnik.current = setTimeout(() => navigate("/rezultati"), 700);
       }

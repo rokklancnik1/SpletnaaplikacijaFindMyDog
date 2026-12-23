@@ -7,7 +7,7 @@ export default function BreedImage({ src, alt, className = "", eager = false }) 
 
   return (
     <img
-      src={napaka ? placeholder : src}
+      src={napaka || !src ? placeholder : src}
       alt={alt}
       className={className}
       loading={eager ? "eager" : "lazy"}

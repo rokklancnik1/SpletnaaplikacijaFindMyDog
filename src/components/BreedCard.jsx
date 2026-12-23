@@ -2,10 +2,11 @@ import { Link } from "react-router";
 import BreedImage from "./BreedImage";
 import MatchRing from "./MatchRing";
 import Tag from "./Tag";
-import { kategorije } from "../data/kategorije";
+import { usePodatki } from "../context/konteksti";
 
 // Ponovno uporabna kartica pasme
 export default function BreedCard({ pasma, odstotek, uvrstitev, besedilo }) {
+  const { kategorije } = usePodatki();
   const kategorija = kategorije.find((k) => k.id === pasma.kategorija);
 
   return (

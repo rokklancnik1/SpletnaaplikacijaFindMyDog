@@ -1,9 +1,11 @@
 import InputField from "./InputField";
 import SelectField from "./SelectField";
-import { kategorije, velikosti } from "../data/kategorije";
+import { velikosti } from "../data/kategorije";
+import { usePodatki } from "../context/konteksti";
 
 // Iskanje in filtriranje seznama pasem
 export default function SearchFilter({ filtri, onChange }) {
+  const { kategorije } = usePodatki();
   const nastavi = (polje) => (e) => onChange({ ...filtri, [polje]: e.target.value });
 
   return (

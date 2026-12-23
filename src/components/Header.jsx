@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import { useAuth } from "../context/konteksti";
 import Logo from "./Logo";
 import Button from "./Button";
 
@@ -8,12 +9,19 @@ const povezave = [
   { to: "/pasme", oznaka: "Pasme", end: true },
   { to: "/pasme/nova", oznaka: "Dodaj pasmo" },
   { to: "/rezultati", oznaka: "Moji rezultati" },
-  { to: "/prijava", oznaka: "Prijava" },
 ];
 
 export default function Header() {
   const [odprt, setOdprt] = useState(false);
+  const { uporabnik, odjava } = useAuth();
+  const navigate = useNavigate();
   const zapri = () => setOdprt(false);
+
+  const odjavi = async () => {
+    zapri();
+    await odjava();
+    navigate("/");
+  };
 
   return (
     <header className="site-header">
@@ -47,6 +55,17 @@ export default function Header() {
                 </NavLink>
               </li>
             ))}
+            <li>
+              {uporabnik ? (
+                <button type="button" className="nav-link nav-odjava" onClick={odjavi} title={`Prijavljen kot ${uporabnik.ime}`}>
+                  Odjava <span className="muted">({uporabnik.ime.split(" ")[0]})</span>
+                </button>
+              ) : (
+                <NavLink to="/prijava" className="nav-link" onClick={zapri}>
+                  Prijava
+                </NavLink>
+              )}
+            </li>
           </ul>
           <Button to="/kviz" size="sm" onClick={zapri}>
             Reši kviz

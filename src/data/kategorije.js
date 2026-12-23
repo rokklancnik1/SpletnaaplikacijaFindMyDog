@@ -1,14 +1,4 @@
-// Kategorije pasem (kasneje tabela "kategorije" v bazi)
-export const kategorije = [
-  { id: "ovcarski", naziv: "Ovčarski in pastirski psi" },
-  { id: "prinasalci", naziv: "Prinašalci, ptičarji in španjeli" },
-  { id: "terierji", naziv: "Terierji" },
-  { id: "druzabni", naziv: "Družabni psi" },
-  { id: "lovski", naziv: "Lovski psi in hrti" },
-  { id: "delovni", naziv: "Delovni psi in čuvaji" },
-  { id: "spici", naziv: "Špici in nordijski psi" },
-];
-
+// Stalne vrednosti za prikaz. Kategorije same so v bazi (tabela "kategorije").
 export const velikosti = [
   { id: "majhen", naziv: "Majhni (do ~10 kg)" },
   { id: "srednji", naziv: "Srednji (10–25 kg)" },

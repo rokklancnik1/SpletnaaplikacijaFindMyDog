@@ -1,4 +1,4 @@
-import { pasme } from "../data/pasme";
+import { usePodatki } from "../context/konteksti";
 import Button from "../components/Button";
 import Section from "../components/Section";
 import BreedCard from "../components/BreedCard";
@@ -13,8 +13,11 @@ const koraki = [
 ];
 
 export default function Domov() {
+  const { pasme } = usePodatki();
   const najdi = (id) => pasme.find((p) => p.id === id);
-  const glavna = najdi("zlati-prinasalec");
+  // izpostavljene pasme so lahko medtem izbrisane, zato jih filtriramo
+  const izbrane = izpostavljene.map(najdi).filter(Boolean);
+  const glavna = najdi("zlati-prinasalec") ?? pasme[0];
 
   return (
     <>
@@ -30,10 +33,14 @@ export default function Domov() {
             <Button to="/pasme" variant="ghost" size="lg">Poglej pasme</Button>
           </div>
         </div>
-        <figure className="hero-img">
-          <BreedImage src={glavna.slika} alt="Zlati prinašalec" eager />
-          <figcaption>Zlati prinašalec, eden najbolj priljubljenih družinskih psov</figcaption>
-        </figure>
+        {glavna && (
+          <figure className="hero-img">
+            <BreedImage src={glavna.slika} alt={glavna.naziv} eager />
+            <figcaption>
+              {glavna.id === "zlati-prinasalec" ? "Zlati prinašalec, eden najbolj priljubljenih družinskih psov" : glavna.naziv}
+            </figcaption>
+          </figure>
+        )}
       </section>
 
       <Section title="Kako deluje">
@@ -50,10 +57,9 @@ export default function Domov() {
 
       <Section title="Nekaj pasem iz baze">
         <div className="grid">
-          {izpostavljene.map((id) => {
-            const p = najdi(id);
-            return <BreedCard key={p.id} pasma={p} />;
-          })}
+          {izbrane.map((p) => (
+            <BreedCard key={p.id} pasma={p} />
+          ))}
         </div>
         <p className="text-center mt">
           <Button to="/pasme" variant="ghost">Vse pasme</Button>

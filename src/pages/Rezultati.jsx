@@ -1,7 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { vprasanja } from "../data/vprasanja";
 import { oznakeLastnosti } from "../data/kategorije";
-import { preberiOdgovore, razvrstiPasme } from "../utils/ujemanje";
+import { preberiOdgovore, razvrstiPasme, shraniOdgovore } from "../utils/ujemanje";
+import { api } from "../api";
+import { useAuth, usePodatki } from "../context/konteksti";
 import PageHeader from "../components/PageHeader";
 import Section from "../components/Section";
 import BreedCard from "../components/BreedCard";
@@ -11,19 +14,73 @@ import StatBar from "../components/StatBar";
 import Tag from "../components/Tag";
 import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
+import FormMessage from "../components/FormMessage";
 
 const prikazaneLastnosti = ["energija", "ucljivost", "otroci", "stanovanje", "nega", "izpadanje"];
 
-export default function Rezultati() {
-  const [odgovori] = useState(preberiOdgovore);
-  const lestvica = useMemo(() => (odgovori ? razvrstiPasme(odgovori) : []), [odgovori]);
+const datum = (d) =>
+  new Date(d.replace(" ", "T") + "Z").toLocaleString("sl-SI", { dateStyle: "medium", timeStyle: "short" });
 
-  if (!odgovori) {
+// Zgodovina kvizov prijavljenega uporabnika (iz tabele rezultati)
+function Zgodovina({ onPrikazi }) {
+  const [zgodovina, setZgodovina] = useState(null);
+  const [napaka, setNapaka] = useState("");
+
+  useEffect(() => {
+    api.rezultati().then(setZgodovina).catch((e) => setNapaka(e.message));
+  }, []);
+
+  if (napaka) return <FormMessage type="error">{napaka}</FormMessage>;
+  if (!zgodovina) return <p className="muted">Nalagam zgodovino...</p>;
+  if (!zgodovina.length) return <p className="muted">V bazi še ni shranjenih kvizov.</p>;
+
+  return (
+    <ul className="zgodovina">
+      {zgodovina.map((r) => (
+        <li key={r.id}>
+          <span className="muted">{datum(r.datum)}</span>
+          <span>
+            {r.pasma_id ? <Link to={`/pasme/${r.pasma_id}`}>{r.pasma_naziv}</Link> : "izbrisana pasma"}
+            {r.odstotek != null && ` (${r.odstotek} %)`}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => onPrikazi(r.odgovori)}>Prikaži</Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Rezultati() {
+  const { pasme } = usePodatki();
+  const { uporabnik } = useAuth();
+  const [odgovori, setOdgovori] = useState(preberiOdgovore);
+  const lestvica = useMemo(() => (odgovori && pasme.length ? razvrstiPasme(odgovori, pasme) : []), [odgovori, pasme]);
+
+  const prikazi = (o) => {
+    shraniOdgovore(o);
+    setOdgovori(o);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const zgodovina = uporabnik ? (
+    <Section title="Moji prejšnji kvizi">
+      <Zgodovina onPrikazi={prikazi} />
+    </Section>
+  ) : (
+    <p className="text-center muted mt-lg">
+      <Link to="/prijava" state={{ nazaj: "/rezultati" }}>Prijavi se</Link>, da se rezultati kvizov shranijo v bazo.
+    </p>
+  );
+
+  if (!lestvica.length) {
     return (
-      <EmptyState naslov="Ni še rezultatov" naslovniNivo={1}>
-        <p>Rezultati se prikažejo, ko rešiš kviz.</p>
-        <Button to="/kviz" size="lg">Začni kviz</Button>
-      </EmptyState>
+      <>
+        <EmptyState naslov="Ni še rezultatov" naslovniNivo={1}>
+          <p>Rezultati se prikažejo, ko rešiš kviz.</p>
+          <Button to="/kviz" size="lg">Začni kviz</Button>
+        </EmptyState>
+        {zgodovina}
+      </>
     );
   }
 
@@ -46,7 +103,7 @@ export default function Rezultati() {
 
       <article className="winner" aria-labelledby="zmagovalec">
         <div className="winner-img">
-          <BreedImage src={p.slika} alt={`Fotografija pasme ${p.naziv}`} eager />
+          <BreedImage key={p.id} src={p.slika} alt={`Fotografija pasme ${p.naziv}`} eager />
           <span className="crown">Najboljše ujemanje</span>
         </div>
         <div className="winner-body">
@@ -101,6 +158,8 @@ export default function Rezultati() {
         <Button to="/kviz">Ponovi kviz</Button>
         <Button to="/pasme" variant="ghost">Vse pasme</Button>
       </div>
+
+      {zgodovina}
     </>
   );
 }

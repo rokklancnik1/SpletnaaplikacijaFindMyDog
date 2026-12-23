@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
+import { useAuth } from "../context/konteksti";
 import PageHeader from "../components/PageHeader";
 import InputField from "../components/InputField";
 import Button from "../components/Button";
@@ -11,13 +12,16 @@ export default function Registracija() {
   const [podatki, setPodatki] = useState(prazno);
   const [napake, setNapake] = useState({});
   const [sporocilo, setSporocilo] = useState(null);
+  const [posiljam, setPosiljam] = useState(false);
+  const { registracija } = useAuth();
+  const navigate = useNavigate();
 
   const spremeni = (e) => {
     const { name, value, type, checked } = e.target;
     setPodatki({ ...podatki, [name]: type === "checkbox" ? checked : value });
   };
 
-  const oddaj = (e) => {
+  const oddaj = async (e) => {
     e.preventDefault();
     const n = {};
     if (podatki.ime.trim().length < 2) n.ime = "Vnesi svoje ime.";
@@ -25,13 +29,24 @@ export default function Registracija() {
     if (podatki.geslo.length < 8) n.geslo = "Geslo mora imeti vsaj 8 znakov.";
     if (podatki.ponoviGeslo !== podatki.geslo || !podatki.ponoviGeslo) n.ponoviGeslo = "Gesli se ne ujemata.";
     if (!podatki.pogoji) n.pogoji = "Za registracijo moraš sprejeti pogoje uporabe.";
-    setNapake(n);
-    if (Object.keys(n).length) document.getElementById(Object.keys(n)[0])?.focus();
-    setSporocilo(
-      Object.keys(n).length
-        ? { tip: "error", besedilo: "Registracija ni uspela. Popravi označena polja." }
-        : { tip: "success", besedilo: `Dobrodošel, ${podatki.ime}! Račun bo ustvarjen po povezavi z bazo.` },
-    );
+    const prikaziNapake = (napake, besedilo) => {
+      setNapake(napake);
+      setSporocilo({ tip: "error", besedilo });
+      const prvo = Object.keys(napake)[0];
+      if (prvo) document.getElementById(prvo)?.focus();
+    };
+    if (Object.keys(n).length) return prikaziNapake(n, "Registracija ni uspela. Popravi označena polja.");
+
+    setNapake({});
+    setPosiljam(true);
+    try {
+      await registracija({ ime: podatki.ime.trim(), email: podatki.email, geslo: podatki.geslo });
+      navigate("/");
+    } catch (err) {
+      // npr. e-poštni naslov je že zaseden
+      prikaziNapake(err.napake ?? {}, err.message);
+      setPosiljam(false);
+    }
   };
 
   return (
@@ -65,7 +80,7 @@ export default function Registracija() {
         <span id="pogoji-napaka" className="field-error" aria-live="polite">{napake.pogoji}</span>
 
         <div className="form-actions">
-          <Button type="submit" block>Ustvari račun</Button>
+          <Button type="submit" block disabled={posiljam}>{posiljam ? "Ustvarjam račun..." : "Ustvari račun"}</Button>
         </div>
         <p className="form-footer">
           Že imaš račun? <Link to="/prijava">Prijavi se</Link>

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useParams } from "react-router";
-import { pasme } from "../data/pasme";
-import { kategorije, oznakeLastnosti } from "../data/kategorije";
+import { useNavigate, useParams } from "react-router";
+import { api } from "../api";
+import { useAuth, usePodatki } from "../context/konteksti";
+import { oznakeLastnosti } from "../data/kategorije";
 import PageHeader from "../components/PageHeader";
 import InputField from "../components/InputField";
 import SelectField from "../components/SelectField";
@@ -33,30 +34,44 @@ function preveri(p) {
 
 // Notranji obrazec – ob menjavi pasme (key) se stanje ponastavi
 function Obrazec({ obstojeca }) {
-  const [podatki, setPodatki] = useState(obstojeca ?? prazniPodatki);
+  const { kategorije, osvezi } = usePodatki();
+  const navigate = useNavigate();
+  const [podatki, setPodatki] = useState(() => (obstojeca ? { ...obstojeca, slika: obstojeca.slika ?? "" } : prazniPodatki));
   const [napake, setNapake] = useState({});
-  const [stanje, setStanje] = useState(null);
+  const [sporocilo, setSporocilo] = useState("");
+  const [shranjujem, setShranjujem] = useState(false);
 
   const spremeni = (e) => setPodatki({ ...podatki, [e.target.name]: e.target.value });
   const spremeniLastnost = (kljuc) => (e) =>
     setPodatki({ ...podatki, lastnosti: { ...podatki.lastnosti, [kljuc]: Number(e.target.value) } });
 
-  const oddaj = (e) => {
+  const pokaziNapake = (n, besedilo) => {
+    setNapake(n);
+    setSporocilo(besedilo);
+    const prvo = Object.keys(n)[0];
+    if (prvo) document.getElementById(prvo)?.focus();
+  };
+
+  const oddaj = async (e) => {
     e.preventDefault();
     const n = preveri(podatki);
-    setNapake(n);
-    if (Object.keys(n).length) document.getElementById(Object.keys(n)[0])?.focus();
-    setStanje(Object.keys(n).length ? "napaka" : "uspeh");
+    if (Object.keys(n).length) return pokaziNapake(n, "Obrazec vsebuje napake. Preveri označena polja.");
+
+    setShranjujem(true);
+    try {
+      const shranjena = obstojeca ? await api.urediPasmo(obstojeca.id, podatki) : await api.dodajPasmo(podatki);
+      await osvezi();
+      navigate(`/pasme/${shranjena.id}`);
+    } catch (err) {
+      // strežnik preveri podatke še enkrat in lahko vrne napake za posamezna polja
+      pokaziNapake(err.napake ?? {}, err.message);
+      setShranjujem(false);
+    }
   };
 
   return (
     <form className="form-card" onSubmit={oddaj} noValidate>
-      {stanje === "napaka" && <FormMessage type="error">Obrazec vsebuje napake. Preveri označena polja.</FormMessage>}
-      {stanje === "uspeh" && (
-        <FormMessage type="success">
-          Podatki so pravilni. Shranjevanje bo delovalo, ko bo aplikacija povezana z bazo.
-        </FormMessage>
-      )}
+      <FormMessage type="error">{sporocilo}</FormMessage>
 
       <div className="form-grid">
         <InputField id="naziv" label="Ime pasme" required value={podatki.naziv} onChange={spremeni} error={napake.naziv} />
@@ -78,7 +93,7 @@ function Obrazec({ obstojeca }) {
           label="Povezava do slike"
           type="url"
           placeholder="https://"
-          value={typeof podatki.slika === "string" && podatki.slika.startsWith("http") ? podatki.slika : ""}
+          value={podatki.slika}
           onChange={spremeni}
           error={napake.slika}
         />
@@ -115,7 +130,9 @@ function Obrazec({ obstojeca }) {
       </fieldset>
 
       <div className="form-actions">
-        <Button type="submit">{obstojeca ? "Shrani spremembe" : "Dodaj pasmo"}</Button>
+        <Button type="submit" disabled={shranjujem}>
+          {shranjujem ? "Shranjujem..." : obstojeca ? "Shrani spremembe" : "Dodaj pasmo"}
+        </Button>
         <Button to={obstojeca ? `/pasme/${obstojeca.id}` : "/pasme"} variant="ghost">Prekliči</Button>
       </div>
     </form>
@@ -124,7 +141,23 @@ function Obrazec({ obstojeca }) {
 
 export default function PasmaObrazec() {
   const { id } = useParams();
+  const { pasme } = usePodatki();
+  const { uporabnik, preverjanje } = useAuth();
   const obstojeca = id ? pasme.find((p) => p.id === id) : null;
+
+  if (preverjanje) return null;
+
+  if (!uporabnik) {
+    return (
+      <EmptyState naslov={id ? "Urejanje pasme" : "Dodajanje pasme"} naslovniNivo={1}>
+        <p>Pasme lahko dodajajo in urejajo samo prijavljeni uporabniki.</p>
+        <div className="hero-actions center">
+          <Button to="/prijava" state={{ nazaj: id ? `/pasme/${id}/uredi` : "/pasme/nova" }}>Prijava</Button>
+          <Button to="/registracija" variant="ghost">Registracija</Button>
+        </div>
+      </EmptyState>
+    );
+  }
 
   if (id && !obstojeca) {
     return (

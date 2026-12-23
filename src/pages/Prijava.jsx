@@ -1,33 +1,58 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { useAuth } from "../context/konteksti";
 import PageHeader from "../components/PageHeader";
 import InputField from "../components/InputField";
 import Button from "../components/Button";
 import FormMessage from "../components/FormMessage";
+import EmptyState from "../components/EmptyState";
 
 export default function Prijava() {
+  const { uporabnik, prijava, odjava } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [podatki, setPodatki] = useState({ email: "", geslo: "", zapomni: false });
   const [napake, setNapake] = useState({});
   const [sporocilo, setSporocilo] = useState(null);
+  const [posiljam, setPosiljam] = useState(false);
 
   const spremeni = (e) => {
     const { name, value, type, checked } = e.target;
     setPodatki({ ...podatki, [name]: type === "checkbox" ? checked : value });
   };
 
-  const oddaj = (e) => {
+  const oddaj = async (e) => {
     e.preventDefault();
     const n = {};
     if (!/^\S+@\S+\.\S+$/.test(podatki.email)) n.email = "Vnesi veljaven e-poštni naslov.";
-    if (podatki.geslo.length < 6) n.geslo = "Geslo mora imeti vsaj 6 znakov.";
+    if (!podatki.geslo) n.geslo = "Vnesi geslo.";
     setNapake(n);
-    if (Object.keys(n).length) document.getElementById(Object.keys(n)[0])?.focus();
-    setSporocilo(
-      Object.keys(n).length
-        ? { tip: "error", besedilo: "Prijava ni uspela. Preveri vnesene podatke." }
-        : { tip: "success", besedilo: "Podatki so pravilni. Prijava bo delovala po povezavi z bazo." },
-    );
+    if (Object.keys(n).length) {
+      document.getElementById(Object.keys(n)[0])?.focus();
+      return setSporocilo({ tip: "error", besedilo: "Prijava ni uspela. Preveri vnesene podatke." });
+    }
+
+    setPosiljam(true);
+    try {
+      await prijava({ email: podatki.email, geslo: podatki.geslo }, podatki.zapomni);
+      navigate(location.state?.nazaj ?? "/");
+    } catch (err) {
+      setSporocilo({ tip: "error", besedilo: err.message });
+      setPosiljam(false);
+    }
   };
+
+  if (uporabnik) {
+    return (
+      <EmptyState naslov="Prijavljen si" naslovniNivo={1}>
+        <p>Prijavljen si kot <strong>{uporabnik.ime}</strong> ({uporabnik.email}).</p>
+        <div className="hero-actions center">
+          <Button to="/rezultati">Moji rezultati</Button>
+          <Button variant="ghost" onClick={odjava}>Odjava</Button>
+        </div>
+      </EmptyState>
+    );
+  }
 
   return (
     <>
@@ -49,7 +74,7 @@ export default function Prijava() {
         </label>
 
         <div className="form-actions">
-          <Button type="submit" block>Prijava</Button>
+          <Button type="submit" block disabled={posiljam}>{posiljam ? "Prijavljam..." : "Prijava"}</Button>
         </div>
         <p className="form-footer">
           Še nimaš računa? <Link to="/registracija">Registriraj se</Link>

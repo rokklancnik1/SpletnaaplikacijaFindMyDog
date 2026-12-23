@@ -132,6 +132,8 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
   transition: background var(--transition), color var(--transition);
 }
 .nav-link:hover { background: var(--c-bg-alt); color: var(--c-text); }
+.nav-odjava { width: 100%; text-align: left; background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.nav-odjava .muted { font-weight: 600; }
 .nav-link.active { background: var(--c-primary-light); color: var(--c-primary-dark); box-shadow: inset 4px 0 0 var(--c-primary); }
 
 /* ---------- gumbi ---------- */
@@ -182,13 +184,13 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .hero-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 .hero-img figcaption { font-size: var(--fs-sm); color: var(--c-text-soft); margin-top: var(--sp-2); }
 
-.steps { display: grid; gap: var(--sp-4); }
+.steps { display: grid; gap: var(--sp-4); list-style: none; padding: 0; }
 .step { background: var(--c-surface); padding: var(--sp-5); border-radius: var(--radius); border: 1px solid var(--c-border); }
 .step-st { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-primary); font-weight: 800; }
 .step h3 { font-size: 1.15rem; margin: var(--sp-3) 0 var(--sp-1); }
 .step p { color: var(--c-text-soft); }
 
-.center { justify-content: center; }
+.center, .hero-actions.center { justify-content: center; }
 .mt { margin-top: var(--sp-5); }
 .mt-sm { margin-top: var(--sp-4); }
 .mt-lg { margin-top: var(--sp-7); }
@@ -229,8 +231,7 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .stat-bar { font-size: var(--fs-sm); font-weight: 700; color: var(--c-text-soft); }
 .stat-bar-head { display: flex; justify-content: space-between; }
 .stat-bar-track { height: 9px; background: var(--c-bg-alt); border-radius: var(--radius-pill); overflow: hidden; margin-top: var(--sp-1); }
-.stat-bar-fill { height: 100%; background: var(--c-primary); border-radius: var(--radius-pill); animation: napolni 1s ease both; transform-origin: left; }
-@keyframes napolni { from { transform: scaleX(0); } }
+.stat-bar-fill { height: 100%; background: var(--c-primary); border-radius: var(--radius-pill); }
 
 /* ---------- iskanje in filtri ---------- */
 .filters { background: var(--c-surface); padding: var(--sp-4); border-radius: var(--radius); box-shadow: var(--shadow); display: grid; gap: var(--sp-3); margin-bottom: var(--sp-5); }
@@ -320,6 +321,14 @@ legend { font-family: var(--font-head); font-weight: 600; padding: 0 var(--sp-2)
 @keyframes vrti { to { transform: rotate(360deg); } }
 
 /* ---------- rezultati ---------- */
+.zgodovina { list-style: none; padding: 0; display: grid; gap: var(--sp-2); max-width: 720px; margin: 0 auto; }
+.zgodovina li {
+  display: grid; grid-template-columns: 1fr; gap: var(--sp-1); align-items: center;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: var(--sp-3) var(--sp-4);
+}
+@media (min-width: 768px) {
+  .zgodovina li { grid-template-columns: 11rem 1fr auto; gap: var(--sp-4); }
+}
 .winner { display: grid; background: var(--c-surface); border-radius: calc(var(--radius) * 1.4); overflow: hidden; box-shadow: var(--shadow-lg); }
 .winner-img { position: relative; aspect-ratio: 4 / 3; background: var(--c-bg-alt); }
 .winner-img img { width: 100%; height: 100%; object-fit: cover; }
@@ -329,7 +338,7 @@ legend { font-family: var(--font-head); font-weight: 600; padding: 0 var(--sp-2)
 .winner-title h2 { font-size: var(--fs-2xl); }
 .reasons { display: grid; gap: var(--sp-4); }
 .reasons h3 { font-size: 1rem; margin-bottom: var(--sp-2); }
-.reasons li { padding: var(--sp-1) 0; font-size: 0.95rem; }
+.reasons li { padding-top: var(--sp-1); padding-bottom: var(--sp-1); font-size: 0.95rem; }
 
 /* ---------- prazno stanje / 404 ---------- */
 .empty { text-align: center; padding: var(--sp-7) var(--sp-4); }

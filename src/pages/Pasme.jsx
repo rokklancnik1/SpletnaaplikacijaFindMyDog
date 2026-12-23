@@ -1,28 +1,37 @@
-import { useState } from "react";
-import { pasme } from "../data/pasme";
-import { velikostPasme } from "../utils/ujemanje";
+import { useEffect, useState } from "react";
+import { api } from "../api";
+import { usePodatki } from "../context/konteksti";
 import PageHeader from "../components/PageHeader";
 import SearchFilter from "../components/SearchFilter";
 import BreedCard from "../components/BreedCard";
 import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
+import FormMessage from "../components/FormMessage";
 
 const zacetniFiltri = { iskanje: "", kategorija: "", velikost: "", razvrsti: "naziv" };
 
 export default function Pasme() {
+  const { pasme: vsePasme } = usePodatki();
   const [filtri, setFiltri] = useState(zacetniFiltri);
+  // dokler ne pride odgovor z iskanjem, prikazujemo vse pasme, ki so že naložene
+  const [rezultat, setRezultat] = useState({ pasme: vsePasme, napaka: null });
 
-  // Filtriranje zaenkrat poteka na testnih podatkih, kasneje bo poizvedba na bazo.
-  const iskanje = filtri.iskanje.trim().toLowerCase();
-  const prikazane = pasme
-    .filter((p) => p.naziv.toLowerCase().includes(iskanje))
-    .filter((p) => !filtri.kategorija || p.kategorija === filtri.kategorija)
-    .filter((p) => !filtri.velikost || velikostPasme(p) === filtri.velikost)
-    .sort((a, b) => {
-      if (filtri.razvrsti === "energija") return b.lastnosti.energija - a.lastnosti.energija;
-      if (filtri.razvrsti === "velikost") return a.lastnosti.velikost - b.lastnosti.velikost;
-      return a.naziv.localeCompare(b.naziv, "sl");
-    });
+  // Filtriranje in razvrščanje opravi baza (GET /api/pasme?iskanje=...&kategorija=...)
+  useEffect(() => {
+    let preklicano = false;
+    // pri tipkanju počakamo 250 ms, da ne pošiljamo zahteve ob vsaki črki
+    const casovnik = setTimeout(() => {
+      api.pasme({ ...filtri, iskanje: filtri.iskanje.trim() })
+        .then((pasme) => !preklicano && setRezultat({ pasme, napaka: null }))
+        .catch((e) => !preklicano && setRezultat((r) => ({ ...r, napaka: e.message })));
+    }, 250);
+    return () => {
+      preklicano = true;
+      clearTimeout(casovnik);
+    };
+  }, [filtri, vsePasme]);
+
+  const prikazane = rezultat.pasme;
 
   return (
     <>
@@ -31,6 +40,8 @@ export default function Pasme() {
       </PageHeader>
 
       <SearchFilter filtri={filtri} onChange={setFiltri} />
+
+      <FormMessage type="error">{rezultat.napaka}</FormMessage>
 
       <div className="list-top">
         <p className="results-count" aria-live="polite">

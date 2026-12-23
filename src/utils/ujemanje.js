@@ -1,5 +1,4 @@
 // Algoritem ujemanja: odgovore iz kviza pretvori v pravila in oceni vsako pasmo.
-import { pasme } from "../data/pasme";
 import { vprasanja } from "../data/vprasanja";
 
 const KLJUC = "findmydog-odgovori";
@@ -83,7 +82,8 @@ function oceniPasmo(pasma, pravila) {
   return { pasma, odstotek, prednosti: prednosti.map((x) => x.dobro), opozorila: opozorila.map((x) => x.slabo) };
 }
 
-export function razvrstiPasme(odgovori) {
+// pasme = seznam pasem iz baze
+export function razvrstiPasme(odgovori, pasme) {
   const pravila = zgradiPravila(odgovori);
   return pasme.map((p) => oceniPasmo(p, pravila)).sort((a, b) => b.odstotek - a.odstotek);
 }
@@ -99,11 +99,4 @@ export function preberiOdgovore() {
   } catch {
     return null;
   }
-}
-
-export function velikostPasme(pasma) {
-  const v = pasma.lastnosti.velikost;
-  if (v <= 2) return "majhen";
-  if (v === 3) return "srednji";
-  return "velik";
 }
