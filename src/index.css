@@ -87,7 +87,8 @@ main:focus { outline: none; }
 .skip-link:focus { top: var(--sp-4); color: #fff; }
 
 /* ---------- postavitev ---------- */
-.layout { min-height: 100vh; display: flex; flex-direction: column; }
+/* overflow-x: clip – animacija vprašanj v kvizu ne sme razširiti strani na telefonu */
+.layout { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
 .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--sp-4); }
 main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8); }
 .text-center { text-align: center; }
