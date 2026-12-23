@@ -4,4 +4,10 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // zahteve na /api preusmeri na Express strežnik (server/index.js)
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
 })

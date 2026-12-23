@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ovcarski",
+    "naziv": "Ovčarski in pastirski psi"
+  },
+  {
+    "id": "prinasalci",
+    "naziv": "Prinašalci, ptičarji in španjeli"
+  },
+  {
+    "id": "terierji",
+    "naziv": "Terierji"
+  },
+  {
+    "id": "druzabni",
+    "naziv": "Družabni psi"
+  },
+  {
+    "id": "lovski",
+    "naziv": "Lovski psi in hrti"
+  },
+  {
+    "id": "delovni",
+    "naziv": "Delovni psi in čuvaji"
+  },
+  {
+    "id": "spici",
+    "naziv": "Špici in nordijski psi"
+  },
+  {
+    "id": "krizanci",
+    "naziv": "Križanci (dizajnerski psi)"
+  }
+]

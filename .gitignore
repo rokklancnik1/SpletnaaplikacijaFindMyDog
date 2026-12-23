@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Baza (ustvari se ob prvem zagonu strežnika)
+baza/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
